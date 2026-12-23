@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<title>MIDI to MP3 Online Converter - SolMiRe Reborn</title>
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<meta name="theme-color" content="#0170a0">
+		<meta name="description" content="A rewritten version of SolMiRe. Convert MIDI files to MP3 online using 40 custom soundfonts and configurable audio quality."/>
+		<meta charset="utf-8"/>
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<link rel="stylesheet" type="text/css" href="/css/style.css"/>
+		<link rel="icon" type="image/x-icon" href="/favicon.ico">
+		<script src="/scripts/wavesurfer.js"></script>
+		<style>
+			.step_panel {
+				margin-bottom: 10px;
+				background: #e3e8fb;
+				padding: 10px 10px 10px 10px;
+				border-radius: 5px;
+				border: 1px solid #a2a2a2;
+				text-align: left;
+			}
+
+			.step_title {
+				font-size: 110%;
+				font-weight: bold;
+				margin-bottom: 20px;
+				color: #e45d5d;
+				padding-bottom: 10px;
+				border-bottom: 1px solid #c7c7c7;
+			}
+
+			.step_desc {
+				font-size: 90%;
+				margin-top: 20px;
+				font-weight: normal;
+			}
+			
+			input[type="file"] {
+				color: #4c4c4c;
+				font-size: 18px;
+				height: 28px;
+			}
+			
+			input[type="submit"] {
+				width: 100%;
+				height: 34px;
+				font-weight: bold;
+				font-size: 16px;
+			}
+
+			.pill_group {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 5px;
+				align-items: center;
+			}
+
+			.pill_btn {
+				display: inline-block;
+				background-color: #f7f7f7;
+				border: 1px solid #999999;
+				border-radius: 3px;
+				padding:4px 8px;
+				font-size: initial;
+				color: #666666;
+				cursor: pointer;
+				user-select: none;
+				font-weight: normal;
+				line-height: 1.4;
+			}
+
+			.pill_btn:hover {
+				background-color: #ffffff;
+				border-color: #de4d4d;
+				color: #de4d4d;
+			}
+
+			.pill_btn.selected {
+				background-color: #de4d4d;
+				border-color: #b83232;
+				color: #ffffff;
+				font-weight: bold;
+			}
+
+			.pill_btn input[type="radio"] {
+				display: none;
+			}
+
+			.full_submit_btn {
+				width: 100%;
+				background-color: #f4f4f4;
+				border: 1px solid #999999;
+				border-radius: 3px;
+				color: #333333;
+				font-size: 14px;
+				font-weight: bold;
+				padding: 6px 12px;
+				height: auto;
+				cursor: pointer;
+			}
+
+			.full_submit_btn:hover {
+				background-color: #ffffff;
+				border-color: #de4d4d;
+				color: #de4d4d;
+			}
+
+			.full_submit_btn:disabled {
+				background-color: #e0e0e0;
+				color: #888888;
+				border-color: #bbbbbb;
+				cursor: not-allowed;
+			}
+
+			.result_box {
+				background-color: #e3e8fb;
+				border: 1px solid #999999;
+				padding: 12px 14px;
+				margin-top: 14px;
+			}
+
+			.wavesurfer_player {
+				display: flex;
+				align-items: center;
+				gap: 8px;
+				background-color: #000000;
+				border: 1px solid #b5cdfa;
+				border-radius: 3px;
+				padding: 10px 12px;
+				margin-bottom: 12px;
+			}
+
+			.circle_play_btn {
+				width: 44px;
+				height: 44px;
+				min-width: 44px;
+				border-radius: 50%;
+				background-color: #de4d4d;
+				border: 2px solid #b83232;
+				color: #ffffff;
+				cursor: pointer;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				padding: 0;
+				transition: background-color 0.15s, transform 0.1s;
+			}
+
+			.circle_play_btn:hover {
+				background-color: #c63b3b;
+			}
+
+			.circle_play_btn:active {
+				transform: scale(0.95);
+			}
+
+			.circle_play_btn:disabled {
+				background-color: #bbbbbb;
+				border-color: #999999;
+				cursor: not-allowed;
+			}
+
+			.circle_play_btn svg {
+				width: 18px;
+				height: 18px;
+				fill: #ffffff;
+			}
+
+			#waveform {
+				flex: 1;
+				min-width: 0;
+				cursor: pointer;
+			}
+
+			.time_display {
+				font-family: monospace;
+				font-size: 12px;
+				color: #ffffff;
+				white-space: nowrap;
+			}
+		</style>
+	</head>
+	<body>
+		<div id="page_container">
+			<div id="logo_container">
+				<a href="/"><img src="/images/logo1.png" alt="SolMiRe Reborn - The Best Online MIDI to MP3 Converter"/></a>
+			</div>
+			<div id="navbar">
+				<ul id="menubar">
+					<li><a href="/converter.html">MIDI To MP3</a></li>
+				</ul>
+				<div style="clear:both"></div>
+			</div>
+			<div style="font-weight: normal;background-color: #d4e3ff;padding: 3px 10px;font-size: 14px;color: #564e4e;">
+				We are converting MIDIs online since 2008! <span style="font-weight: bold;" id="numberOfMidisConverted">???</span> MIDIs converted since then, and counting...
+			</div>
+
+			<div id="main_content">
+				<h1>Online MIDI Tools</h1>
+				<h1>MIDI to MP3 Online Converter</h1>
+
+				<p>
+					With our MIDI to MP3 Converter you can convert MIDI files to MP3 audio online, just by using a web browser. Our service includes many unique and advanced features not easily found in other services available online, which you can use to fine-tune the audio rendition and obtain the best from the conversion. For instance you can choose among 40 soundfonts and configure <span class="itemtitle">MP3 audio quality</span>.
+				</p>
+
+				<h2>Follow these steps to convert your MIDI to MP3 now!<h2>
+
+				<form id="convertForm" action="/api/convert" method="POST" enctype="multipart/form-data">
+					<div class="step_panel">
+						<div class="step_title">Step 1 &#9658; Select a MIDI file</div>
+						<div>
+							<input type="file" id="midiFile" name="midiFile" accept=".mid,.midi,.kar" required/>
+						</div>
+						<p class="step_desc">Click the button and select a MIDI file saved on your computer or phone.</p>
+					</div>
+
+					<div class="step_panel">
+						<div class="step_title">Step 2 &#9658; Choose a soundfont</div>
+						<div class="pill_group" id="soundfontGroup">
+							<label class="pill_btn selected"><input type="radio" name="soundfont" value="SGM2" checked/>SGM V2.01 (Default)</label>
+							<label class="pill_btn"><input type="radio" name="soundfont" value="GUS"/>EAWPats</label>
+							<label class="pill_btn"><input type="radio" name="soundfont" value="UNISON"/>Unison</label>
+							<label class="pill_btn"><input type="radio" name="soundfont" value="CHORIUM"/>Chorium</label>
+							<label class="pill_btn"><input type="radio" name="soundfont" value="TITANIC"/>Titanic 200 GM</label>
+							<label class="pill_btn"><input type="radio" name="soundfont" value="AWE"/>Sound Blaster AWE32</label>
+							<label class="pill_btn"><input type="radio" name="soundfont" value="32MBGM"/>32MbGMStereo</label>
+							<label class="pill_btn"><input type="radio" name="soundfont" value="A340"/>Airfont 340</label>
+							<label class="pill_btn"><input type="radio" name="soundfont" value="CADENZA"/>Cadenza</label>
+							<label class="pill_btn"><input type="radio" name="soundfont" value="FLUIDR3"/>Fluid R3</label>
+							<label class="pill_btn"><input type="radio" name="soundfont" value="GENUS"/>GeneralUser 1.43</label>
+							<label class="pill_btn"><input type="radio" name="soundfont" value="MERLIN"/>Merlin Vienna 3</label>
+							<label class="pill_btn"><input type="radio" name="soundfont" value="XIOAD"/>Xioad</label>
+							<label class="pill_btn"><input type="radio" name="soundfont" value="FPD"/>FPD98</label>
+							<label class="pill_btn"><input type="radio" name="soundfont" value="REALITY"/>Reality</label>
+							<label class="pill_btn"><input type="radio" name="soundfont" value="YXG"/>Yamaha S-YXG50</label>
+							<label class="pill_btn"><input type="radio" name="soundfont" value="ARACHNO"/>Arachno 1.0</label>
+							<label class="pill_btn"><input type="radio" name="soundfont" value="TIMBERS"/>Timbres of Heaven 3.4</label>
+							<label class="pill_btn"><input type="radio" name="soundfont" value="SUPERMARIO64"/>Super Mario 64</label>
+							<label class="pill_btn"><input type="radio" name="soundfont" value="OMEGA"/>Omega GMGS2</label>
+							<label class="pill_btn"><input type="radio" name="soundfont" value="8EMU"/>8MBGMGS</label>
+							<label class="pill_btn"><input type="radio" name="soundfont" value="ALCATEL"/>Alcatel OT-535</label>
+							<label class="pill_btn"><input type="radio" name="soundfont" value="MSM5105"/>CMX 1.1</label>
+							<label class="pill_btn"><input type="radio" name="soundfont" value="MSM6050"/>CMX 3.0</label>
+							<label class="pill_btn"><input type="radio" name="soundfont" value="CMX41"/>CMX 4.1</label>
+							<label class="pill_btn"><input type="radio" name="soundfont" value="LGCOOKIE"/>LG Cookie Style T310</label>
+							<label class="pill_btn"><input type="radio" name="soundfont" value="ADLWOPL"/>libADLMIDI</label>
+							<label class="pill_btn"><input type="radio" name="soundfont" value="MARIOPARTY"/>Mario Party</label>
+							<label class="pill_btn"><input type="radio" name="soundfont" value="MCPMA7"/>Yamaha MCP-MA7</label>
+							<label class="pill_btn"><input type="radio" name="soundfont" value="MOSS"/>Moss Delta</label>
+							<label class="pill_btn"><input type="radio" name="soundfont" value="MIDRADIO"/>Yamaha MidRadio</label>
+							<label class="pill_btn"><input type="radio" name="soundfont" value="RAZR"/>Motorola RAZR V3</label>
+							<label class="pill_btn"><input type="radio" name="soundfont" value="STRIX"/>HL4MGM</label>
+							<label class="pill_btn"><input type="radio" name="soundfont" value="PITAYA"/>Pitayafont</label>
+							<label class="pill_btn"><input type="radio" name="soundfont" value="SC55"/>Roland SC-55</label>
+							<label class="pill_btn"><input type="radio" name="soundfont" value="NEC"/>NEC uPD9993</label>
+							<label class="pill_btn"><input type="radio" name="soundfont" value="SGT"/>SgtPepperArc360 XG</label>
+							<label class="pill_btn"><input type="radio" name="soundfont" value="NOKIA2600"/>Nokia 2600</label>
+							<label class="pill_btn"><input type="radio" name="soundfont" value="TOUHOU"/>Touhou</label>
+							<label class="pill_btn"><input type="radio" name="soundfont" value="YAMAHAXG"/>Yamaha DB50XG</label>
+						</div>
+						<p class="step_desc">
+							Soundfonts represent real sounds of musical instruments and they are used to convert your MIDI and produce a much more realistic sound than the one produced by your sound card.
+						</p>
+					</div>
+
+					<div class="step_panel">
+						<div class="step_title">Step 3 &#9658; Choose MP3 conversion quality</div>
+						<div class="pill_group" id="bitrateGroup">
+							<label class="pill_btn"><input type="radio" name="bitrate" value="32"/>32 kbps</label>
+							<label class="pill_btn"><input type="radio" name="bitrate" value="64"/>64 kbps</label>
+							<label class="pill_btn"><input type="radio" name="bitrate" value="96"/>96 kbps</label>
+							<label class="pill_btn selected"><input type="radio" name="bitrate" value="128" checked/>128 kbps</label>
+							<label class="pill_btn"><input type="radio" name="bitrate" value="192"/>192 kbps</label>
+							<label class="pill_btn"><input type="radio" name="bitrate" value="256"/>256 kbps</label>
+							<label class="pill_btn"><input type="radio" name="bitrate" value="320"/>320 kbps</label>
+						</div>
+						<p class="step_desc">
+							Higher bitrates corresponds to better quality, but also larger MP3 files.
+						</p>
+					</div>
+
+					<div class="step_panel">
+						<div class="step_title">Step 4 &#9658; Start conversion</div>
+						<div>
+							<input type="submit" id="submitBtn" class="full_submit_btn" value="Upload and Convert!" />
+						</div>
+						<p class="step_desc">
+							You're ready to go!
+						</p>
+					</div>
+				</form>
+
+				<div id="loadingBox" class="wait_message" style="display: none; text-align:center; padding: 0 10px; margin-top: 12px;">
+					<img src="/images/wait1.gif" alt="Processing..." style="vertical-align: middle; margin-right: 8px; display: inline;"/>
+					<span id="statusText">Uploading file, please wait...</span>
+				</div>
+				
+				<div id="resultBox" class="result_box" style="display: none;">
+					<div class="step_title" style="margin-bottom: 6px;">Conversion Results</div>
+					<p style="margin-top: 0; font-size: 13px; color: #564e4e;">
+						Your MP3 file is ready! (Your converted file will be deleted in one hour).
+					</p>
+
+					<div class="wavesurfer_player">
+						<button type="button" id="playPauseBtn" class="circle_play_btn" title="Play / Pause" aria-label="Play or Pause">
+							<svg id="playIcon" viewBox="0 0 24 24"><polygon points="6,4 20,12 6,20"></polygon></svg>
+							<svg id="pauseIcon" viewBox="0 0 24 24" style="display: none;"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+						</button>
+						<div id="waveform"></div>
+						<div id="timeDisplay" class="time_display">00:00 / 00:00</div>
+					</div>
+
+					<div>
+						<a id="downloadLink" class="download" href="#" download>&#9660; Download MP3 file</a>
+					</div>
+				</div>
+
+				<div id="errorBox" class="form_error" style="display: none; padding: 0 10px; margin-top: 12px; height: auto; line-height: 24px;"></div>
+
+				<div style="text-align:center; margin-top: 20px;">Want to host the SolMiRe Reborn site yourself? <a href="mailto:danielkasggroup@gmail.com">Contact the site owner here</a>!</div>
+			</div>
+
+			<div style="clear: both; text-align:center; font-size: 9px; margin-top: 15px;"></div>
+			<div id="footer_container" style="clear:both; margin-bottom: 25px;">
+				Copyright &copy; 2020 Solmire-Reborn.com&nbsp;|&nbsp;<a href="/about.html">About</a>
+				<br/>
+			</div>
+		</div>
+		<script>
+			function setupPillButtons(groupId) {
+				const group = document.getElementById(groupId);
+				if (!group) return;
+				const radios = group.querySelectorAll('input[type="radio"]');
+				radios.forEach((radio) => {
+					radio.addEventListener('change', () => {
+						group.querySelectorAll('.pill_btn').forEach((btn) => btn.classList.remove('selected'));
+						if (radio.checked) {
+							radio.closest('.pill_btn').classList.add('selected');
+						}
+					});
+				});
+			}
+
+			setupPillButtons('soundfontGroup');
+			setupPillButtons('bitrateGroup');
+
+			let wavesurfer = null;
+			const playPauseBtn = document.getElementById('playPauseBtn');
+			const playIcon = document.getElementById('playIcon');
+			const pauseIcon = document.getElementById('pauseIcon');
+			const timeDisplay = document.getElementById('timeDisplay');
+
+			function formatTime(seconds) {
+				if (!isFinite(seconds) || seconds < 0) return '00:00';
+				const mins = Math.floor(seconds / 60);
+				const secs = Math.floor(seconds % 60);
+				return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+			}
+
+			function setPlayButtonState(isPlaying) {
+				playIcon.style.display = isPlaying ? 'none' : 'block';
+				pauseIcon.style.display = isPlaying ? 'block' : 'none';
+			}
+
+			function initWaveSurfer(audioUrl) {
+				if (wavesurfer) {
+					wavesurfer.destroy();
+					wavesurfer = null;
+				}
+
+				setPlayButtonState(false);
+				playPauseBtn.disabled = true;
+				timeDisplay.textContent = '00:00 / 00:00';
+
+				wavesurfer = WaveSurfer.create({
+					container: '#waveform',
+					waveColor: '#00ff00',
+					progressColor: '#ff0000',
+					cursorWidth: 0,
+					barWidth: 0,
+					height: 30,
+					normalize: true,
+					url: audioUrl
+				});
+
+				wavesurfer.on('ready', () => {
+					playPauseBtn.disabled = false;
+					timeDisplay.textContent = `00:00 / ${formatTime(wavesurfer.getDuration())}`;
+				
+					wavesurfer.play().catch((err) => {
+						console.warn('Autoplay prevented:', err);
+						setPlayButtonState(false);
+					});
+				});
+
+				wavesurfer.on('timeupdate', (currentTime) => {
+					timeDisplay.textContent = `${formatTime(currentTime)} / ${formatTime(wavesurfer.getDuration())}`;
+				});
+
+				wavesurfer.on('play', () => setPlayButtonState(true));
+				wavesurfer.on('pause', () => setPlayButtonState(false));
+				wavesurfer.on('finish', () => setPlayButtonState(false));
+			}
+
+			playPauseBtn.addEventListener('click', () => {
+				if (wavesurfer) {
+					wavesurfer.playPause();
+				}
+			});
+
+			function formatLinePosition(n) {
+				const words = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'];
+				if (n >= 1 && n <= 10) return words[n - 1];
+				const mod100 = n % 100;
+				if (mod100 >= 11 && mod100 <= 13) return n + 'th';
+				switch (n % 10) {
+					case 1: return n + 'st';
+					case 2: return n + 'nd';
+					case 3: return n + 'rd';
+					default: return n + 'th';
+				}
+			}
+
+			function renderQueueText(position, totalWaiting) {
+				const ord = formatLinePosition(position);
+				const peopleText = totalWaiting === 1 ? '1 person is waiting' : `${totalWaiting} people are waiting`;
+				return `queue ${position}/${totalWaiting} — you are ${ord} in line (${peopleText})...`;
+			}
+
+			function showResult(resultData) {
+				const counterEl = document.getElementById('numberOfMidisConverted');
+				if (counterEl && resultData.totalConverted) {
+					counterEl.textContent = resultData.totalConverted;
+				}
+
+				const downloadLink = document.getElementById('downloadLink');
+				downloadLink.href = resultData.downloadUrl;
+				downloadLink.download = resultData.downloadName;
+
+				document.getElementById('resultBox').style.display = 'block';
+				initWaveSurfer(resultData.downloadUrl);
+			}
+
+			document.getElementById('convertForm').addEventListener('submit', async function (e) {
+				e.preventDefault();
+
+				const form = e.target;
+				const formData = new FormData(form);
+				const submitBtn = document.getElementById('submitBtn');
+				const loadingBox = document.getElementById('loadingBox');
+				const statusText = document.getElementById('statusText');
+				const resultBox = document.getElementById('resultBox');
+				const errorBox = document.getElementById('errorBox');
+
+				submitBtn.disabled = true;
+				statusText.textContent = 'Uploading file, please wait...';
+				loadingBox.style.display = 'block';
+				resultBox.style.display = 'none';
+				errorBox.style.display = 'none';
+
+				if (wavesurfer) {
+					wavesurfer.pause();
+				}
+
+				try {
+					const response = await fetch('/api/convert', {
+						method: 'POST',
+						body: formData
+					});
+
+					const data = await response.json();
+
+					if (!response.ok || !data.success) {
+						throw new Error(data.error || 'An error occurred while converting the MIDI file.');
+					}
+
+					if (data.status === 'done' && data.result) {
+						showResult(data.result);
+						submitBtn.disabled = false;
+						loadingBox.style.display = 'none';
+						return;
+					}
+
+					if (data.status === 'queued') {
+						statusText.textContent = renderQueueText(data.position, data.totalWaiting);
+					} else {
+						statusText.textContent = 'Converting MIDI to MP3, please wait...';
+					}
+
+					const jobId = data.jobId;
+					const pollTimer = setInterval(async () => {
+						try {
+							const statusRes = await fetch(`/api/status/${jobId}`);
+							const statusData = await statusRes.json();
+
+							if (!statusRes.ok || !statusData.success) {
+								clearInterval(pollTimer);
+								errorBox.textContent = 'Error: ' + (statusData.error || 'Queue conversion lost.');
+								errorBox.style.display = 'block';
+								submitBtn.disabled = false;
+								loadingBox.style.display = 'none';
+								return;
+							}
+
+							if (statusData.status === 'queued') {
+								statusText.textContent = renderQueueText(statusData.position, statusData.totalWaiting);
+							} else if (statusData.status === 'processing') {
+								statusText.textContent = 'Converting MIDI to MP3, please wait...';
+							} else if (statusData.status === 'done') {
+								clearInterval(pollTimer);
+								showResult(statusData.result);
+								submitBtn.disabled = false;
+								loadingBox.style.display = 'none';
+							} else if (statusData.status === 'error') {
+								clearInterval(pollTimer);
+								errorBox.textContent = 'Error: ' + (statusData.error || 'Conversion failed.');
+								errorBox.style.display = 'block';
+								submitBtn.disabled = false;
+								loadingBox.style.display = 'none';
+							}
+						} catch (pollErr) {
+							clearInterval(pollTimer);
+							errorBox.textContent = 'Error: Your network was blocked by your firewall, interrupted or the server was restarted.';
+							errorBox.style.display = 'block';
+							submitBtn.disabled = false;
+							loadingBox.style.display = 'none';
+						}
+					}, 1000);
+				} catch (err) {
+					errorBox.textContent = 'Error: ' + err.message;
+					errorBox.style.display = 'block';
+					submitBtn.disabled = false;
+					loadingBox.style.display = 'none';
+				}
+			});
+		</script>
+	</body>
+</html>
