@@ -670,7 +670,7 @@ app.post('/api/convert', (req, res) => {
             conversionQueue.enqueue(jobId, async() => {
                 try {
                     if (!fs.existsSync(outputMp3Path)) {
-                        const comment = `Converted with SolMiRe Rewritten (SoundFont: ${sfCode})`;
+                        const comment = `Converted with SolMiRe Reborn (Soundfont: ${sfCode})`;
                         await renderMidiToWav(archivedMidiPath, tempWavPath, soundfontPath);
                         await convertWavToMp3(tempWavPath, outputMp3Path, bitrate, comment);
                         if (fs.existsSync(tempWavPath))
